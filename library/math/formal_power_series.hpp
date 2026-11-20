@@ -27,6 +27,11 @@
  * @note pre(n) は不足する項を零埋めしない。inv / log / exp / pow の返り値は指定した項数になる。
  * @note STL vector と同じ構築・係数アクセスも利用できる。以下の例は定数項 1 の逆数と形式対数。
  * @note 計算量は法を固定し係数演算を O(1) とする。逆元計算のコストは別途含む。保持空間 O(N)。
+ * @note 固定ACL（864245a00b00dd008d1abfdc239618fdb7d139da）の convolution は単一翻訳単位で使用する。
+ * 複数TUでincludeすると、ACLの countr_zero / floor_sum_unsigned / convolution_ll が多重定義になる。
+ * FPSを生成・利用する処理は1つの.cppにまとめるか、bundle.pyで単一の提出用.cppを生成する。
+ * @note 同ACLは -DNDEBUG -Werror でassert専用変数の未使用警告が出る場合がある。
+ * 外部ACLのincludeパスは -isystem で指定できる。複数TUの制約はその場合も適用される。
  *
  * @code
  * #include "library/math/formal_power_series.hpp"

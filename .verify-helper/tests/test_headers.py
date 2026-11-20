@@ -15,11 +15,21 @@ class HeaderTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_self_contained_headers(self):
-        for header in HEADERS:
-            with self.subTest(header=str(header.relative_to(REPOSITORY))):
+        for standard in ("c++20", "gnu++23"):
+            for header in HEADERS:
+                with self.subTest(standard=standard, header=str(header.relative_to(REPOSITORY))):
+                    self.compile(
+                        ["g++", "-std=" + standard, "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-x", "c++", "-"],
+                        input=f'#include "{header}"\n',
+                    )
+
+    def test_all_headers_together(self):
+        includes = "".join(f'#include "{header}"\n' for header in HEADERS)
+        for standard in ("c++20", "gnu++23"):
+            with self.subTest(standard=standard):
                 self.compile(
-                    ["g++", "-std=gnu++23", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-x", "c++", "-"],
-                    input=f'#include "{header}"\n',
+                    ["g++", "-std=" + standard, "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-x", "c++", "-"],
+                    input=includes + "int main() {}\n",
                 )
 
     def test_multiple_translation_units(self):
@@ -32,10 +42,12 @@ class HeaderTest(unittest.TestCase):
             second = root / "second.cpp"
             first.write_text(includes + "int other(); int main() { return other(); }\n", encoding="utf-8")
             second.write_text(includes + "int other() { return 0; }\n", encoding="utf-8")
-            self.compile(
-                ["g++", "-std=gnu++23", str(first), str(second), "-o", str(root / "headers")],
-            )
-            subprocess.run([str(root / "headers")], check=True, capture_output=True)
+            for standard in ("c++20", "gnu++23"):
+                with self.subTest(standard=standard):
+                    self.compile(
+                        ["g++", "-std=" + standard, str(first), str(second), "-o", str(root / "headers")],
+                    )
+                    subprocess.run([str(root / "headers")], check=True, capture_output=True)
 
     def test_fps_multiple_translation_unit_exclusion(self):
         # ACL 単体と FPS の衝突を比較する。ACL 更新で解消したら除外を見直す。

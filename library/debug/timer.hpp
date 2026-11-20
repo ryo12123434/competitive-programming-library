@@ -1,14 +1,31 @@
 #pragma once
 
+#include <atomic>
 #include <chrono>
 #include <iostream>
 #include <string>
 #include <string_view>
 
 namespace cpl::debug {
+namespace detail {
+inline std::atomic<bool> timer_enabled{false};
+
+struct EnableLocalTimers {
+    EnableLocalTimers() { timer_enabled.store(true, std::memory_order_relaxed); }
+};
+} // namespace detail
+
+#ifdef LOCAL
+namespace {
+[[maybe_unused]] const detail::EnableLocalTimers enable_local_timers;
+}
+#endif
+
 /**
- * @brief steady_clock によるストップウォッチ。LOCAL 無効時は時計を読まず 0 を返す。
- * @note LOCAL の定義は全翻訳単位で統一すること。
+ * @brief steady_clock によるストップウォッチ。全TUでLOCALが未定義なら時計を読まず0を返す。
+ * @note クラス定義はLOCALによらず共通。LOCALを定義したTUは静的初期化で共通の計測設定を有効にする。
+ * 各個体は構築/reset時の設定を保持する。混在時は登録後に構築/resetした個体が計測する。
+ * 静的初期化順の影響を避けたいグローバル変数は、main内でresetしてから使う。
  * @code
  * #include "library/debug/timer.hpp"
  * int main() {
@@ -20,31 +37,28 @@ namespace cpl::debug {
  * @endcode
  */
 class Timer {
-#ifdef LOCAL
-    std::chrono::steady_clock::time_point start_;
-#endif
+    friend class ScopeTimer;
+    std::chrono::steady_clock::time_point start_{};
+    bool enabled_ = false;
 public:
     /// @brief 計測を開始する。O(1)。
     Timer() { reset(); }
     /// @brief 計測の開始時刻を現在に更新する。O(1)。
     void reset() {
-#ifdef LOCAL
-        start_ = std::chrono::steady_clock::now();
-#endif
+        enabled_ = detail::timer_enabled.load(std::memory_order_relaxed);
+        if (enabled_) start_ = std::chrono::steady_clock::now();
     }
-    /// @brief 経過時間をミリ秒で返す。LOCAL 無効時は 0。O(1)。
+    /// @brief 経過時間をミリ秒で返す。構築/reset時に計測が無効なら0。O(1)。
     double elapsed_ms() const {
-#ifdef LOCAL
+        if (!enabled_) return 0.0;
         return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start_).count();
-#else
-        return 0.0;
-#endif
     }
 };
 
 /**
  * @brief 破棄時にスコープの経過時間を cerr に出す。通常は CPL_SCOPED_TIMER を使う。
- * @note ラベルはコピーして保持する。コピー・ムーブは不可。
+ * @note 計測設定はTimerと共通。有効時だけラベルをコピーして保持する。コピー・ムーブは不可。
+ * CPL_SCOPED_TIMERは呼び出し元のLOCALが未定義なら引数も評価しない。
  * @code
  * #include "library/debug/timer.hpp"
  * int main() {
@@ -53,26 +67,20 @@ public:
  * @endcode
  */
 class ScopeTimer {
-#ifdef LOCAL
+    Timer timer_;
     std::string label_;
     const char* file_;
     int line_;
-    Timer timer_;
-#endif
 public:
     /// @brief スコープの計測を開始する。label は表示名、file / line は表示元情報。
-    explicit ScopeTimer([[maybe_unused]] std::string_view label, [[maybe_unused]] const char* file = "",
-                        [[maybe_unused]] int line = 0)
-#ifdef LOCAL
-        : label_(label), file_(file), line_(line)
-#endif
+    explicit ScopeTimer(std::string_view label, const char* file = "", int line = 0)
+        : label_(timer_.enabled_ ? label : std::string_view{}), file_(file), line_(line)
     {}
-    /// @brief LOCAL が有効なら計測結果を出力する。
+    /// @brief 構築時に計測が有効なら計測結果を出力する。
     ~ScopeTimer() {
-#ifdef LOCAL
+        if (!timer_.enabled_) return;
         if (file_ && *file_) std::cerr << file_ << ':' << line_ << " | ";
         std::cerr << label_ << ": " << timer_.elapsed_ms() << " ms\n";
-#endif
     }
     ScopeTimer(const ScopeTimer&) = delete;
     ScopeTimer& operator=(const ScopeTimer&) = delete;

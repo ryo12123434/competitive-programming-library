@@ -64,7 +64,6 @@ void check_display() {
     debug(undefined_symbol());
     debug_table(undefined_symbol(), undefined_options());
     CPL_SCOPED_TIMER(undefined_label());
-    static_assert(std::is_empty_v<cpl::debug::Timer>);
 #endif
     cpl::debug::Timer timer;
 #ifdef LOCAL

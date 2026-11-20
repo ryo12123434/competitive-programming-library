@@ -140,9 +140,10 @@ inline std::optional<SteinerTreeResult> solve(int n, const std::vector<SteinerTr
  * @brief 指定頂点を全て結ぶ無向Steiner Treeの最小費用。非連結で不可能ならnullopt。
  * @param n 頂点数（非負int）。頂点とterminalは0-indexed。
  * @param edges 非負long long重みの無向辺。内部距離・返り値はsigned 128bit。
- * @param terminals 重複可。空・1頂点は費用0。異なるterminal数Kは小さい場合に使う。
+ * @param terminals 重複可。空・1頂点は費用0。入力要素数をT、異なるterminal数をKとし、Kが小さい場合に使う。
  * @throws std::length_error 2^K Vが配列として表せない場合。実際に確保可能なメモリも必要。
- * @par Complexity O(3^K V + 2^K(V+E)log(V+1))時間、O(2^K V+V+E)空間。
+ * @par Complexity O(T log(T+1) + 3^K V + 2^K(V+E)log(V+1))時間、O(T+2^K V+V+E)空間。
+ * 値渡しの端点列をソートして重複を除くため、K<=1の場合もO(T log(T+1)+V+E)時間とO(T+V+E)空間が必要。
  * 距離付き集合でdecrease-keyを行い、多重辺でも候補数をV以下に保つ。
  * @note 各maskで部分集合結合後に多始点Dijkstraを行う。既存Dijkstraは単始点・long longなので内部で128bit版を使う。
  * @code

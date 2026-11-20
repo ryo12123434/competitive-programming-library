@@ -27,8 +27,14 @@ struct RealCircle { RealPoint center{}; long double radius{}; };
 struct Tangents { IntersectionKind kind=IntersectionKind::Finite; std::vector<RealLine> lines; };
 
 /// @brief 直線と円の交点。接点は1点、同じ点の重複は返さない。退化直線・負半径は Invalid。
+/// @note 点円は正規化前の外積で包含判定する。誤差帯内なら Uncertain、直線上なら中心そのものを返す。
 inline Intersections intersections(RealLine line,RealCircle circle,RelativeTolerance t={}) {
     if(circle.radius<0 || length(line.d)==0) return {IntersectionKind::Invalid,{}};
+    if(circle.radius==0) {
+        const auto side=real_detail::turn(line.d,circle.center-line.p,t);
+        if(!side) return {IntersectionKind::Uncertain,{}};
+        return *side==0 ? Intersections{IntersectionKind::Finite,{circle.center}} : Intersections{};
+    }
     const auto u=line.d/length(line.d);
     const auto offset=cross(u,circle.center-line.p);
     const auto dist=std::abs(offset), r=circle.radius;

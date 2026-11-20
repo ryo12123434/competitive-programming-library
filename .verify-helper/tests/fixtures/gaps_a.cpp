@@ -7,6 +7,7 @@
 #include "library/algorithm/sliding_window_extrema.hpp"
 #include <climits>
 #include <random>
+#include <set>
 #include <string>
 using Wide = __int128_t;
 std::vector<int> labels(int n, const std::vector<std::pair<int, int>> &edges) {
