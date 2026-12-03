@@ -29,6 +29,8 @@
       "using vll = vector<long long>;",
       "using vvi = vector<vi>;",
       "using vvll = vector<vll>;",
+      "using vd = vector<double>;",
+      "using vvd = vector<vd>;",
       "using vs = vector<string>;",
       "using pii = pair<int, int>;",
       "using pci = pair<char, int>;",
