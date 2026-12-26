@@ -78,27 +78,42 @@ jobs:
       - name: Generate documentation
         run: oj-verify docs
 
-      - name: Build site
-        working-directory: .verify-helper/markdown
+      - name: Build and test the reference
         run: |
-          bundle config set path .vendor/bundle
-          bundle install
-          bundle exec jekyll build --destination ../../_site
-
-      - name: Add reference to the built site
-        run: |
-          python .verify-helper/reference/build.py --markdown .verify-helper/markdown --output _site/reference
-          grep -Fq 'href="/competitive-programming-library/reference/"' _site/index.html
-          grep -Fq 'href="/competitive-programming-library/reference/cpl-offline.html"' _site/index.html
-          python .verify-helper/reference/test_reference.py --browser google-chrome --output _site/reference
+          python .verify-helper/reference/build.py --markdown .verify-helper/markdown
+          python .verify-helper/reference/test_reference.py --browser google-chrome
 
       - name: Upload reference preview
         if: env.PUBLISH != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: cpl-reference
-          path: ./_site/reference
+          path: ./build/reference
           if-no-files-found: error
+
+      - name: Build site
+        working-directory: .verify-helper/markdown
+        run: |
+          run_with_diagnostics() {
+            local log
+            log=$(mktemp)
+            if "$@" 2>&1 | tee "$log"; then
+              return 0
+            fi
+            python -c 'import sys; from pathlib import Path; text = Path(sys.argv[1]).read_text(errors="replace"); lines = text.strip().splitlines(); print("::error::" + "%0A".join(line.replace("%", "%25") for line in lines[-24:]))' "$log"
+            return 1
+          }
+          set -o pipefail
+          bundle config set path .vendor/bundle
+          run_with_diagnostics bundle install
+          run_with_diagnostics bundle exec jekyll build --destination ../../_site
+
+      - name: Add reference to the built site
+        run: |
+          mkdir -p _site/reference
+          cp build/reference/index.html build/reference/cpl-offline.html _site/reference/
+          grep -Fq 'href="/competitive-programming-library/reference/"' _site/index.html
+          grep -Fq 'href="/competitive-programming-library/reference/cpl-offline.html"' _site/index.html
 
       - name: Setup Pages
         if: env.PUBLISH == 'true'
