@@ -225,7 +225,7 @@ class SnippetTest(unittest.TestCase):
         default = self.code("grid-check")
         renamed = self.code("grid-check", {1: "height", 2: "width", 3: "row", 4: "column"})
         source = '#include <cassert>\nint main() {\n'
-        for h, w, y, x, code in [("h", "w", "ny", "nx", default), ("height", "width", "row", "column", renamed)]:
+        for h, w, y, x, code in [("h", "w", "ni", "nj", default), ("height", "width", "row", "column", renamed)]:
             source += f'''
     for (int {h} = 0; {h} <= 3; ++{h}) {{
         for (int {w} = 0; {w} <= 3; ++{w}) {{

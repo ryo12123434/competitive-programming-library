@@ -1,0 +1,27 @@
+# 比較で選択の分かれ目となる主要操作のみ。ID | 構築 | 更新 | 取得 | 保持・作業空間
+fenwick_tree|O(N)|add 点加算 O(log N)|sum 区間和 O(log N)|O(N)
+range_add_fenwick_tree|O(N)|add 区間加算 O(log N)|sum 区間和 O(log N)|O(N)
+sparse_table|O(N log N)|不可|prod 非空区間 O(1)|O(N log N)
+disjoint_sparse_table|O(N log N)|不可|prod 非空区間 O(1)|O(N log N)
+segment_tree_beats|O(N)|range_add・range_chmin・range_chmax 償却 O(log²(N+1))|range_sum・range_min・range_max O(log(N+1))|O(N) 約320Nバイト
+persistent_segment_tree|O(N)|set 点代入 償却 O(log(N+1))|prod 区間積 O(log(N+1))|O(N+U log(N+1))、U は更新数
+implicit_treap|O(N)|apply・insert・erase・reverse 期待 O(log N)|prod 区間積 期待 O(log N)|O(N)
+swag|O(1)|push・pop 償却 O(1)|fold キュー全体 O(1)|O(最大要素数)
+wavelet_matrix|O(N(B+1))|不可|kth_smallest・range_freq O(B+1)|NB ビット＋rank 目録＋O(B) ワード、前処理の作業空間 O(N) ワード
+mo|O(1)、add_query 償却 O(1)|不可|run 全体で O(Q log Q) の整列と O(N√Q+Q) 回の区間操作。コールバックのコストは別途|登録・追加空間 O(Q)
+binary_trie|O(1)|insert・erase 償却 O(B)、xor_all O(1)|kth・max_xor O(B)|O(B × 最大同時異値数)、B はビット幅
+xor_basis|O(B)|insert O(B)、merge O(B²)|max_xor・min_xor O(B)|O(B)、B はビット幅
+union_find|O(N)|unite 償却 O(α(N))|issame・getsize 償却 O(α(N))|O(N)
+weighted_union_find|O(N)|unite 償却 O(α(N))|diff・issame 償却 O(α(N))|O(N)
+rollback_union_find|O(N)|merge O(log N)、undo O(1)|same・size O(log N)|O(N+最大履歴数)
+hld|O(N)|木は固定|path_segments・lca O(log N)、subtree_range O(1)|O(N)
+euler_tour|O(N)|木は固定|subtree_range O(1)|O(N)
+lca|O(N log N)|木は固定|query・distance O(log N)|O(N log N)
+dijkstra|O(V)|add_edge 償却 O(1)|solve_dijk O(V+E log(E+1))、get_dist O(1)|O(V+E)
+bellman_ford|前処理なし|一括計算|bellman_ford O(VE+V)|O(V) 追加
+zero_one_bfs|O(V)|add_edge 償却 O(1)|solve O(V+E)、get_dist O(1)|O(V+E)
+warshall_floyd|O(N²)|add_edge O(1)、追加後は再計算|solve O(N³)、distance O(1)|O(N²)
+fenwick_tree_2d|O(HW)|add 点加算 O(log(H+1) log(W+1))|sum 矩形和 O(log(H+1) log(W+1))|O(HW)
+prefix_sum_2d|O((H+1)(W+1))|不可|query 矩形和 O(1)|O((H+1)(W+1))
+imos_2d|初期化・build O((H+1)(W+1))|add 矩形加算 O(1)|get 一点 O(1)|O((H+1)(W+1))
+range_tree_2d|O(N log(N+1))|不可|count 矩形内点数 O(log²(N+1))|O(N log(N+1))

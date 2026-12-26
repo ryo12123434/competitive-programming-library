@@ -149,10 +149,14 @@ inline std::ostream &print_uint128(std::ostream &output, __uint128_t value) {
  *       既存のread_int128/print_int128関数も利用可能。
  *       不正入力・範囲外ではfailbitを立て、値は変更しない。
  * @code
- * __int128_t x = 0;
- * std::cin >> x;
- * std::cout << x << '\n';
- * std::cerr << x << '\n';
+ * #include "library/math/int128_io.hpp"
+ * #include <iostream>
+ * int main() {
+ *     __int128_t x = 0;
+ *     std::cin >> x;
+ *     std::cout << x << '\n';
+ *     std::cerr << x << '\n';
+ * }
  * @endcode
  */
 inline std::istream &operator>>(std::istream &input, __int128_t &value) {

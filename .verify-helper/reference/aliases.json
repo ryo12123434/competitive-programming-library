@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ordered_set",
+    "alias": "ordered_set",
+    "name": "lower_bound",
+    "args": [
+      "x"
+    ],
+    "result": "point_iterator",
+    "sig": "point_iterator lower_bound(key_const_reference x)",
+    "doc": "@brief GNU PBDS の木で x 以上の最小要素を探す。\n@param x 比較する下限。\n@return 該当するイテレータ。なければ end()。\n@par Complexity O(log N)。",
+    "example": "ordered_set<int> s; s.insert(5); ordered_set<int>::point_iterator it = s.lower_bound(4); assert(it != s.end() && *it == 5);"
+  },
+  {
+    "id": "ordered_set",
+    "alias": "ordered_set",
+    "name": "lower_bound",
+    "args": [
+      "x"
+    ],
+    "result": "point_const_iterator",
+    "sig": "point_const_iterator lower_bound(key_const_reference x) const",
+    "doc": "@brief GNU PBDS の木で x 以上の最小要素を探す。\n@param x 比較する下限。\n@return 該当するイテレータ。なければ end()。\n@par Complexity O(log N)。",
+    "example": "const ordered_set<int> s; ordered_set<int>::point_const_iterator it = s.lower_bound(4); assert(it == s.end());"
+  }
+]

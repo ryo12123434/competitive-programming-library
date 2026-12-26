@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>CPL Reference | 競技プログラミングライブラリ</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+<button id="menu" aria-label="メニュー"></button>
+<a href="#" id="logo">
+<svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="#66ead4" stroke-linejoin="round" stroke-width="2.6"><path d="m2 16 14 8 14-8M2 22l14 8 14-8"/><path fill="#66ead4" d="M2 10 16 2l14 8-14 8z"/></svg>
+CPL <span>Reference</span></a>
+<div class="spacer"></div>
+<div id="version"></div><div id="actions"></div>
+</header>
+<aside id="sidebar"></aside>
+<main>
+<div id="finder">
+<div class="line heading"><h1 id="heading"></h1><div class="spacer"></div><span id="stats"></span></div>
+<div class="line searchLine">
+<div id="box">
+<span id="lens"></span><input id="q" type="search" autocomplete="off" aria-label="検索" placeholder="目的・アルゴリズム・API名で検索…" spellcheck="false">
+<kbd>/</kbd>
+<div id="suggestions" hidden></div>
+</div>
+<button id="advanced" aria-expanded="false"></button>
+</div>
+<div id="filters" hidden>
+<label>一致方法<select id="mode"><option value="partial">部分一致</option><option value="prefix">前方一致</option><option value="exact">完全一致</option></select></label>
+<label>カテゴリ<select id="category"></select></label>
+<label>タグ<select id="tag"></select></label>
+<label>verify<select id="status"></select></label>
+<label class="check"><input type="checkbox" id="fuzzy" checked>誤字を補正</label>
+<button id="reset">条件を解除</button>
+<p>空白で AND　 <code>OR</code> または <code>|</code> でいずれか　 <code>-語</code> で除外　 <code>"語句"</code> でフレーズ指定</p>
+</div>
+<div id="quick" class="line"></div>
+<div class="line results"><b id="count" aria-live="polite"></b><div class="spacer"></div>
+<select id="sort" aria-label="表示順"><option value="relevance">関連度順</option><option value="name">名前順</option><option value="updated">更新順</option></select>
+<div id="view"></div></div>
+</div>
+<section id="content"></section>
+</main>
+<div id="toast" role="status"></div>
+<dialog id="info"><button id="close">閉じる</button><div id="infoBody"></div></dialog>
+<script type="application/json" id="catalog">/*DATA*/</script>
+<script>/*JS*/</script>
+</body></html>
