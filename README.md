@@ -58,10 +58,11 @@ python -m unittest discover -s .verify-helper/tests -v
 `--browser` にはインストール済みの Chromium 系ブラウザのコマンド名またはパスを指定します。
 ローカルファイルを開けない環境では `--memory` で HTML 本文をブラウザに渡せます。この場合、ファイルを直接開く動作は検証対象外です。
 
-既存の `.github/workflows/library-docs.yml` が各ブランチへの push で verify-helper と Jekyll を実行します。
-`_site/reference/` に両 HTML を生成し、Chromium での直接起動とオフライン検索を検査します。
-作業ブランチからの push では、Actions の実行ページにある `cpl-reference` 成果物でプレビューを取得できます。
-Pages への反映には従来の公開ワークフローと `github-pages` 環境のブランチ制限が適用されます。
+`work` への push で `.github/workflows/reference.yml` が両HTMLを生成し、オフライン動作を検査します。
+Actions の `cpl-reference` 成果物からも取得できます。
+検証の成功後、および `main` への push 時に、`main` の公開ワークフローが既存ドキュメントと最新の `work` の検索ページを同じ成果物にまとめて公開します。
+ルートは `main` のドキュメント、`/reference/` は `work` の検索ページです。公開した各版のコミットIDは `/pages-build.json` で確認できます。
+Pages へのデプロイは `github-pages` 環境で許可された `main` のワークフローが実行します。
 
 ## ディレクトリ構成
 

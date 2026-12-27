@@ -1,0 +1,64 @@
+name: Validate CPL Reference
+
+on:
+  push:
+    branches: [work]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_ref:
+        required: true
+        type: string
+    outputs:
+      revision:
+        value: ${{ jobs.reference.outputs.revision }}
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.checkout.outputs.commit }}
+    steps:
+      - name: Checkout reference sources
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install documentation tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "setuptools==80.10.2" "online-judge-verify-helper==5.6.0" "online-judge-tools==11.5.1"
+          python -m pip check
+          sudo apt-get update
+          sudo apt-get install -y doxygen
+          git init /tmp/ac-library
+          git -C /tmp/ac-library remote add origin https://github.com/atcoder/ac-library.git
+          git -C /tmp/ac-library fetch --depth 1 origin 864245a00b00dd008d1abfdc239618fdb7d139da
+          git -C /tmp/ac-library checkout --detach FETCH_HEAD
+          test "$(git -C /tmp/ac-library rev-parse HEAD)" = 864245a00b00dd008d1abfdc239618fdb7d139da
+          sudo cp -r /tmp/ac-library/atcoder /usr/local/include/
+
+      - name: Generate and test the reference
+        run: |
+          python -m pip install -r .verify-helper/reference/requirements.txt "playwright==1.51.0"
+          python -m pip check
+          oj-verify docs
+          python .verify-helper/reference/build.py --markdown .verify-helper/markdown
+          python .verify-helper/reference/test_reference.py --browser google-chrome
+
+      - name: Upload both reference editions
+        uses: actions/upload-artifact@v4
+        with:
+          name: cpl-reference
+          path: build/reference/
+          if-no-files-found: error
