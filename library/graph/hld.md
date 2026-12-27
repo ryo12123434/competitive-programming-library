@@ -48,12 +48,12 @@ struct Node { Affine forward, backward; };
 Node op(Node l, Node r) {
     return {combine(l.forward, r.forward), combine(r.backward, l.backward)};
 }
-Node e() { return {{1, 0}, {1, 0}}; }
+Node e() { return { {1, 0}, {1, 0} }; }
 int main() {
-    HLD hld(std::vector<std::vector<int>>{{1}, {0}});
+    HLD hld(std::vector<std::vector<int>>{ {1}, {0} });
     atcoder::segtree<Node, op, e> seg(hld.size());
-    seg.set(hld.tin(0), {{2, 1}, {2, 1}});
-    seg.set(hld.tin(1), {{3, 4}, {3, 4}});
+    seg.set(hld.tin(0), { {2, 1}, {2, 1} });
+    seg.set(hld.tin(1), { {3, 4}, {3, 4} });
     auto evaluate = [&](int u, int v, Mint x) {
         Affine result{1, 0};
         for (auto part : hld.path_segments(u, v)) {
