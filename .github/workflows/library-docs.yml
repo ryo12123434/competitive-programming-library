@@ -100,7 +100,7 @@ jobs:
             if "$@" 2>&1 | tee "$log"; then
               return 0
             fi
-            python -c 'import sys; from pathlib import Path; text = Path(sys.argv[1]).read_text(errors="replace"); lines = text.strip().splitlines(); print("::error::" + "%0A".join(line.replace("%", "%25") for line in lines[-24:]))' "$log"
+            python -c 'import sys; from pathlib import Path; text = Path(sys.argv[1]).read_text(errors="replace"); lines = [line for line in text.strip().splitlines() if not line.lstrip().startswith("from ")]; print("::error::" + "%0A".join(line.replace("%", "%25") for line in lines[-30:]))' "$log"
             return 1
           }
           set -o pipefail
